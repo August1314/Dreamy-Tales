@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "Story": {
+      "title": "Story",
+      "description": "A storybook with multiple pages.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "description": { "type": "string" },
+        "coverImageUrl": { "type": "string" },
+        "ageRange": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "customElements": { "type": "object" }
+      },
+      "required": ["title", "createdBy", "createdAt"]
+    },
+    "Page": {
+      "title": "Page",
+      "description": "A single page of a story.",
+      "type": "object",
+      "properties": {
+        "pageNumber": { "type": "integer" },
+        "text": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "imagePrompt": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "type": { "enum": ["animation", "sound", "fact"] },
+              "content": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["pageNumber", "text"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Parental controls and preferences.",
+      "type": "object",
+      "properties": {
+        "screenTimeLimit": { "type": "integer" },
+        "disabledStories": { "type": "array", "items": { "type": "string" } },
+        "disabledFeatures": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ReadingProgress": {
+      "title": "Reading Progress",
+      "description": "Tracking child reading habits.",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string" },
+        "readCount": { "type": "integer" },
+        "totalTimeSpent": { "type": "integer" },
+        "lastRead": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/stories/{storyId}": {
+      "schema": "Story",
+      "description": "Top-level story documents."
+    },
+    "/stories/{storyId}/pages/{pageId}": {
+      "schema": "Page",
+      "description": "Pages belonging to a specific story."
+    },
+    "/users/{userId}/settings": {
+      "schema": "UserSettings",
+      "description": "User specific parental controls."
+    },
+    "/users/{userId}/progress/{storyId}": {
+      "schema": "ReadingProgress",
+      "description": "Reading progress for a user and story."
+    }
+  }
+}

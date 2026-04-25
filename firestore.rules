@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStory(data) {
+      return data.keys().hasAll(['title', 'createdBy', 'createdAt']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.createdBy == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    function isValidPage(data) {
+      return data.keys().hasAll(['pageNumber', 'text']) &&
+             data.pageNumber is int &&
+             data.text is string && data.text.size() <= 5000;
+    }
+
+    match /stories/{storyId} {
+      allow read: if true; // Stories are public to read (for the kids)
+      allow create: if isSignedIn() && isValidStory(request.resource.data);
+      allow update: if isSignedIn() && isOwner(resource.data.createdBy) && 
+                      request.resource.data.createdBy == resource.data.createdBy &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isSignedIn() && isOwner(resource.data.createdBy);
+
+      match /pages/{pageId} {
+        allow read: if true;
+        allow create: if isSignedIn() && get(/databases/$(database)/documents/stories/$(storyId)).data.createdBy == request.auth.uid && isValidPage(request.resource.data);
+        allow update: if isSignedIn() && get(/databases/$(database)/documents/stories/$(storyId)).data.createdBy == request.auth.uid && isValidPage(request.resource.data);
+        allow delete: if isSignedIn() && get(/databases/$(database)/documents/stories/$(storyId)).data.createdBy == request.auth.uid;
+      }
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      
+      match /{allSubcollections=**} {
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Dreamy Tales",
+  "description": "An interactive storybook app for children featuring AI-generated stories, illustrations, and natural-sounding read-aloud features with parent voiceovers.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
