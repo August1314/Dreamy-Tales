@@ -1,7 +1,7 @@
 {
   "projectId": "gen-lang-client-0963889984",
   "appId": "1:526232457952:web:dc313eebe341d0d5377685",
-  "apiKey": "AIzaSyAu56LoLT72a8D4R12rz5ijKG-geCKnRJQ",
+  "apiKey": "PLACEHOLDER_REPLACE_IN_SECRETS",
   "authDomain": "gen-lang-client-0963889984.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-88c83887-61d5-4210-9046-7187150fa213",
   "storageBucket": "gen-lang-client-0963889984.firebasestorage.app",
